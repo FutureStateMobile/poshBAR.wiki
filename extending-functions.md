@@ -18,3 +18,41 @@ And when you need to access it
 
     Import-Module ‘path\to\poshBAR’
     Import-Module ‘path\to\Invoke-SomeFunction’  # ensure its imported AFTER poshBAR
+
+A practical example of this is how poshBAR enhanced the native `Get-PfxCertificate` method to add support for passing in a password.
+
+    if(Test-Path Function:\Get-PfxCertificate){
+        Copy Function:\Get-PfxCertificate Function:\Get-PfxCertificateOriginal
+    }
+    
+    function Get-PfxCertificate {
+        [CmdletBinding(DefaultParameterSetName='ByPath')]
+        param(
+            [Parameter(Position=0, Mandatory=$true, ParameterSetName='ByPath')] [string[]] $filePath,
+            [Parameter(Mandatory=$true, ParameterSetName='ByLiteralPath')] [string[]] $literalPath,
+    
+            [Parameter(Position=1, ParameterSetName='ByPath')] 
+            [Parameter(Position=1, ParameterSetName='ByLiteralPath')] [string] $password,
+    
+            [Parameter(Position=2, ParameterSetName='ByPath')]
+            [Parameter(Position=2, ParameterSetName='ByLiteralPath')] [string] 
+            [ValidateSet('DefaultKeySet','Exportable','MachineKeySet','PersistKeySet','UserKeySet','UserProtected')] $x509KeyStorageFlag = 'DefaultKeySet'
+        )
+    
+        if($PsCmdlet.ParameterSetName -eq 'ByPath'){
+            $literalPath = Resolve-Path $filePath 
+        }
+    
+        if(!$password){
+            $cert = Get-PfxCertificateOriginal -literalPath $literalPath
+        } else {
+            $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2
+            $cert.Import($literalPath, $password, $X509KeyStorageFlag)
+        }
+    
+        return $cert
+    }
+    
+And now it can be used
+
+    Get-PfxCertificate 'C:\path\to\cert.pfx' 'password'
