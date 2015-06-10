@@ -1,6 +1,4 @@
-#Extending Methods
-
-On occasion, you might have the need to extend or change the behavior of one of the methods. If you're enhancing the existing functionality, it's highly recommended that you fork the repo, and submit a [pull request](/pulls). But if your changes are custom to your project, here is the recommended approach to extending/enhancing.
+On occasion, you might have the need to extend or change the behavior of one of the functions within poshBAR. If you're enhancing the existing functionality, it's highly recommended that you fork the repo, and submit a [pull request](../pulls). But if your changes are custom to your project, here is the recommended approach to extending/enhancing.
 
     # First, move the existing function to a new location
     If(Test-Path Function:\Invoke-SomeFunction) {
